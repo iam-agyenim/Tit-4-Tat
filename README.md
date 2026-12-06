@@ -1,84 +1,78 @@
+# Iterated Prisoner's Dilemma (Tit for Tat)
 
-# Tit for Tat Strategy Program
+A C++ console game that plays the **iterated Prisoner's Dilemma** between two
+players, each using one of four strategies, and prints the scores and every
+move. Written as a class exercise in object-oriented C++ (classes,
+constructors and destructors, a static member, dynamic arrays).
 
-## Overview
-This C++ project implements the **Tit for Tat** strategy, commonly used in game theory and the **Prisoner's Dilemma**. The Tit for Tat strategy involves copying the opponent's previous action. If the opponent cooperated in the last round, the player will cooperate; if the opponent defected, the player will defect.
+`TODO(you):` name the course and year.
 
-In addition to the Tit for Tat strategy, the program also simulates:
-- **Evil Strategy**: Always defects.
-- **Cooperate Strategy**: Always cooperates.
-- **Random Strategy**: Randomly decides between cooperating or defecting.
+## The game
 
-## Features
-- **Tit for Tat Strategy**: Mimics the opponent's previous action.
-- **Evil Strategy**: Always defects, representing a non-cooperative approach.
-- **Cooperate Strategy**: Always cooperates.
-- **Random Strategy**: Randomly chooses to cooperate or defect.
+Each round, both players choose to cooperate (`0`) or defect (`1`) at the
+same time. Points per round:
 
-## Program Structure
-The program utilizes a class-based design, primarily using the `STRATEGY` class to manage and simulate the different decision-making strategies.
+| Player 1 | Player 2 | Points (P1, P2) |
+|---|---|---|
+| cooperate | cooperate | 3, 3 |
+| defect | cooperate | 5, 0 |
+| cooperate | defect | 0, 5 |
+| defect | defect | 1, 1 |
 
-### `STRATEGY` Class
+Defecting always pays more in a single round, but two players who both
+cooperate score more over many rounds than two who both defect. That
+tension is what the game is about.
 
-#### Attributes:
-- `int stratecode`: Stores the code for the current strategy.
+## Strategies
 
-#### Methods:
-- `int getstratecode()`: Returns the current strategy code.
-- `void setstratecode(int strategycode)`: Sets a new strategy code.
-- `int evilStrategy()`: Always defects (returns 1).
-- `int cooperateStrategy()`: Always cooperates (returns 0).
-- `int titfortatStrategy(int code)`: Copies the opponent's last move (if opponent defected, returns 1; if cooperated, returns 0).
-- `int randomStrategy()`: Randomly returns 0 or 1 (cooperate or defect).
+| Code | Strategy | Move |
+|---|---|---|
+| 1 | Evil | always defect |
+| 2 | Cooperate | always cooperate |
+| 3 | Tit for Tat | cooperate in round 1, then copy the opponent's previous move |
+| 4 | Random | 50/50 each round (`rand() % 2`) |
 
-### Strategy Codes:
-1. **1 - Evil Strategy**: Always defect.
-2. **2 - Cooperate Strategy**: Always cooperate.
-3. **3 - Tit for Tat Strategy**: Mimic the opponent's last move.
-4. **4 - Random Strategy**: Randomly choose to cooperate or defect.
-
-## How to Use
-
-### 1. Compile the Program:
-Ensure you have a C++ compiler installed. Use the following command to compile the program:
+## Run it
 
 ```bash
 g++ -o titfortat main1.cpp
-```
-
-### 2. Run the Program:
-After compiling, run the program with:
-
-```bash
 ./titfortat
 ```
 
-### 3. Setting the Strategy:
-Within the program, you can set the strategy by calling the `setstratecode()` method. The program will then simulate interactions based on the selected strategy.
+Then use the menu in order:
 
-### 4. Example Usage:
-Here’s an example of setting the strategy to Tit for Tat and simulating a round of play:
+1. **Number of players** (must be 2)
+2. **Strategies** for player 1 and player 2 (two numbers, 1–4)
+3. **Number of moves** (rounds)
+4. **Game result:** plays the rounds, prints each round's two moves, the
+   scores and both move lists
+5. Drop player
+6. Exit
 
-```cpp
-STRATEGY strategy;
+## Code structure
 
-// Set strategy to Tit for Tat (code 3)
-strategy.setstratecode(3);
+| Class | Job |
+|---|---|
+| `STRATEGY` | holds a strategy code and returns a move for it (`cooperateOrDefect`) |
+| `PLAYER` | ID (from a static counter), score, move history on the heap |
+| `Game` | creates the players, runs the rounds, scores them, prints results |
 
-// Opponent's last move: Defected (1)
-int opponent_last_move = 1;
+## Known problems
 
-// Tit for Tat response: Defects (returns 1)
-int next_move = strategy.titfortatStrategy(opponent_last_move);
-```
+Found by reading and running the code:
 
-## Requirements
-- C++ compiler (e.g., `g++`, `clang++`)
-- Standard C++ libraries
+- **"Random" is the same every run.** `srand(time_t(NULL))` seeds with 0,
+  not the clock, so the random player makes the same moves each time you
+  start the program. `srand(time(NULL))` (with `#include <ctime>`) would fix
+  it.
+- **Drop player (menu 5) is unreliable.** `dropplayer` is given the number of
+  players to drop but treats it as a player ID, and the loop that shifts
+  players reads one past the end of the array. The menu text promises
+  "play against the computer" after a drop, but no such mode exists.
+- **Choosing option 4 twice** replays the game on top of the old scores,
+  and because the move counter is never reset, the second game writes past
+  the end of each player's move array.
+- The input checks for strategies and move count only re-ask once; a second
+  bad value is accepted.
 
-## Future Improvements
-- Allow user input to select strategies at runtime.
-- Add a graphical user interface (GUI) for better interaction and visualization.
-- Expand to include adaptive strategies where the program learns from past interactions.
-
-
+`TODO(you):` if you used AI coding assistants on this, add the line "Built with help from AI coding assistants."
